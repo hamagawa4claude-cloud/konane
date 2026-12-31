@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>夏威夷棋 Kōnane</title>
+<meta name="claude:search" content="A playable Kōnane (Hawaiian checkers) board game in Traditional Chinese, English and Hawaiian for phones and tablets. Play against the computer on four traditional board sizes from 6×7 to 14×17, or against a friend on one device. Players toss each captured pebble into their own wooden bowl. A koa-wood board with black lava and white coral pebbles on a woven mat, plus three practice puzzles and the history of the game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+:root{--mat:#d3b170;--ink:#2a170b;--koa:#7d4021;--deep:#4a2210;--red:#b3201b;--paper:#ecd8ab}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color-scheme:light;color:var(--ink);background-color:var(--mat);background-image:linear-gradient(45deg,#0000 48%,#8a62282e 48% 52%,#0000 52%),linear-gradient(-45deg,#0000 48%,#8a62282e 48% 52%,#0000 52%),repeating-linear-gradient(45deg,#fff1 0 11px,#7a501c14 11px 22px);background-size:31px 31px,31px 31px,auto;font:17px/1.6 "LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{height:100%;display:grid;grid-template:"top" auto "stage" minmax(0,1fr) "bot" auto "say" auto "bar" auto/minmax(0,1fr);gap:8px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#top{grid-area:top}#stage{grid-area:stage;display:grid;place-items:center;overflow:hidden}#bot{grid-area:bot}#say{grid-area:say}nav{grid-area:bar}
+.who{display:flex;align-items:center;gap:10px;min-height:40px;width:100%;max-width:720px;margin:auto;padding:2px 8px;border-bottom:3px solid #0000}
+.who.on{border-color:var(--red)}
+.who b{white-space:nowrap}.who small{font-size:15px;white-space:nowrap}
+.who .stone{width:24px;height:24px;flex:none}
+.who small:last-of-type{margin-left:auto}
+.bowl{--d:clamp(56px,calc(var(--bowl,14)*1vh),150px);position:relative;flex:none;width:var(--d);height:var(--d);border-radius:50%;background:radial-gradient(circle at 50% 42%,#3d1a0a 0 34%,#5e2d14 56%,#6f381a 61%,#0000 62%),radial-gradient(circle at 35% 25%,#d18a4e,#93502a 55%,#5b2b14);box-shadow:inset 0 0 0 1px #3d1a0a80,0 5px 0 -1px #4a2210,0 10px 12px #3a1c0a80}
+.bowl .stone{position:absolute;width:23%;height:23%;translate:-50% -50%}
+.bowl.over{outline:4px solid #f6cf6b}
+.fly{position:fixed;left:0;top:0;z-index:9;pointer-events:none}
+.board.loot{touch-action:none}
+#top.flip{transform:rotate(180deg)}
+#say{margin:0;text-align:center;font-weight:700;font-size:18px;line-height:1.35;min-height:2.7em;display:grid;place-items:center;text-wrap:balance}
+nav{display:flex;gap:8px;justify-content:center}
+button{font:inherit;color:inherit}
+.btn{min-height:46px;padding:4px 16px;border:0;border-radius:23px;background:var(--deep);color:#fbeccb;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.38;cursor:default}
+nav .btn{flex:1;max-width:150px;padding-inline:6px}
+.lang{position:relative;display:grid;place-items:center;flex:0 0 54px!important;padding:0}
+.lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.lang:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+:lang(en) #say,:lang(haw) #say{font-size:17px}
+@media(max-width:430px){nav{gap:6px}nav .btn{font-size:15.5px;padding-inline:2px}}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* 棋盤 */
+.board{--s:40px;position:relative;display:grid;padding:calc(var(--s)*.22 + 5px);border-radius:calc(var(--s)*.3 + 4px);touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none;background-color:var(--koa);background-image:radial-gradient(130% 38% at 22% 28%,#c67b4055,#0000 70%),radial-gradient(90% 26% at 82% 74%,#c67b4048,#0000 70%),repeating-linear-gradient(94deg,#2b0f0626 0 2px,#0000 2px 9px,#d8925014 9px 12px,#0000 12px 23px);box-shadow:inset 0 2px 1px #e5a36a88,inset 0 -5px 5px #2b0f0699,0 9px 0 -2px #43200f,0 16px 20px #3a1c0a80}
+.cell{width:var(--s);height:var(--s);position:relative;padding:0;border:0;background:none;display:grid;place-items:center;pointer-events:none;border-radius:50%}
+.cell::before{content:"";position:absolute;inset:23%;border-radius:50%;background:radial-gradient(circle at 50% 30%,#260f06,#5b2b14 75%);box-shadow:0 1px 0 #d48d5877}
+.stone{position:relative;display:block;width:80%;height:80%;border-radius:50% 47% 52% 48%/49% 52% 47% 51%;box-shadow:0 2px 3px #1c0a03b3}
+.stone.k{background:radial-gradient(circle at 34% 26%,#8b8984 0,#45433f 17%,#201f1e 48%,#0d0c0c)}
+.stone.w::before{content:"";position:absolute;inset:0;border-radius:50%;transform:rotate(var(--t,0deg));background:radial-gradient(circle at 62% 66%,#c9b99a 0 4%,#0000 5%),radial-gradient(circle at 40% 72%,#cdbd9e 0 3%,#0000 4%),radial-gradient(circle at 70% 38%,#cfc0a3 0 3%,#0000 4%)}
+.stone.w{background:radial-gradient(circle at 34% 26%,#fff 0,#f7efdd 42%,#d6c5a2 88%,#b49f78)}
+.cell.can .stone::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#e9b949}
+.cell.sel .stone{box-shadow:0 0 0 3px #f6cf6b,0 5px 7px #1c0a03}
+.cell.land::after{content:"";position:absolute;inset:14%;border-radius:50%;border:3px solid #f6cf6b;background:#f6cf6b40}
+.cell.last::before{box-shadow:0 0 0 2px #f0c98f99}
+/* 紙頁 */
+dialog{width:min(680px,calc(100vw - 20px));max-height:calc(100dvh - 24px);border:0;border-radius:14px;padding:0;background:var(--paper);color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 60px #2a120699}
+dialog::backdrop{background:#2a1206a6}
+.in{padding:20px clamp(16px,4vw,32px) 26px}
+h1,h2{line-height:1.15;margin:0 0 .4em}h1{font-size:34px}h2{font-size:23px;margin-top:1.5em}
+.in p{margin:.5em 0}
+.head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.head .btn{flex:none}
+fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:700;padding:0;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts label{position:relative;display:block;padding:8px 14px;border-radius:10px;background:#d9bd83;cursor:pointer;line-height:1.35;min-height:46px}
+.opts input{position:absolute;opacity:0}.opts small{display:block;font-size:14px}
+.opts label:has(:checked){background:var(--deep);color:#fbeccb}.opts label:has(:focus-visible){outline:3px solid var(--red)}
+.go{width:100%;margin-top:22px;background:var(--red);font-size:19px;color:#fff}
+.lesson{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:center;margin:16px 0 26px}
+.lesson .board{--s:34px;justify-self:start}.lesson p{margin:0 0 6px}
+.lesson .r{font-weight:700;min-height:1.6em}.lesson .btn{min-height:44px}
+dl{margin:10px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px}dt{font-weight:700}dd{margin:0}
+.src{font-size:14.5px}a{color:#7f1613}
+@media(max-width:480px){.lesson{grid-template-columns:minmax(0,1fr)}}
+@media(orientation:landscape) and (min-width:640px){
+ #app{grid-template:"stage top" auto "stage say" 1fr "stage bot" auto "stage bar" auto/minmax(0,1fr) clamp(230px,28vw,320px);gap:12px 18px}
+ #top.flip{transform:none}.bowl{--d:clamp(64px,calc(var(--bowl,14)*1.35vh),170px)}nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}nav .btn{max-width:none;grid-column:span 3}#undo,#hint{grid-column:span 4}nav .lang{grid-column:span 2}
+}
+@media(max-height:480px){#say{font-size:16px}.btn{min-height:44px}}
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="who" id="top"></div>
+  <div id="stage"><div class="board" id="board" role="group"></div></div>
+  <div class="who" id="bot"></div>
+  <p id="say" role="status"></p>
+  <nav>
+    <button class="btn" id="undo" data-t="undo"></button>
+    <button class="btn" id="hint" data-t="hint"></button>
+    <button class="btn" id="new" data-t="new"></button>
+    <button class="btn" id="learn" data-t="learn"></button>
+    <label class="btn lang"><span data-t="short" aria-hidden="true"></span><select id="lang"><option value="zh">中文</option><option value="en">English</option><option value="haw">ʻŌlelo Hawaiʻi</option></select></label>
+  </nav>
+</main>
+
+<dialog id="dNew" aria-labelledby="tNew"><form class="in" id="fNew">
+  <div class="head"><h1 id="tNew" data-t="newTitle"></h1><button type="button" class="btn" data-close data-t="back"></button></div>
+  <fieldset><legend data-t="who"></legend><div class="opts">
+    <label><input type="radio" name="mode" value="ai" id="mAi"><span data-t="computer"></span></label>
+    <label><input type="radio" name="mode" value="two" id="mTwo"><span data-t="friend"></span><small data-t="friendNote"></small></label></div></fieldset>
+  <fieldset><legend data-t="level"></legend><div class="opts" id="levels"></div></fieldset>
+  <fieldset id="fFirst"><legend data-t="first"></legend><div class="opts">
+    <label><input type="radio" name="first" value="me" id="oMe"><span data-t="me"></span></label>
+    <label><input type="radio" name="first" value="ai" id="oAi"><span data-t="computer"></span></label></div></fieldset>
+  <fieldset><legend data-t="sound"></legend><div class="opts">
+    <label><input type="radio" name="snd" value="1" id="s1"><span data-t="on"></span></label>
+    <label><input type="radio" name="snd" value="0" id="s0"><span data-t="off"></span></label></div></fieldset>
+  <button class="btn go" data-t="go"></button>
+</form></dialog>
+
+<dialog id="dLearn" aria-labelledby="tLearn"><div class="in">
+  <div class="head"><h1 id="tLearn" data-t="learnTitle"></h1><button type="button" class="btn" data-close data-t="back"></button></div>
+  <div data-t="rules"></div>
+  <div id="lessons"></div>
+  <div data-t="story"></div>
+</div></dialog>
+
+<script src="lang.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), K = Konane, KEY = 'konane-v1';
+const LANG = 'konane-lang'; let lang = 'zh', T = KonaneLang.zh;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const stone = (v, i = 0) => `<i class="stone ${v > 0 ? 'k' : 'w'}" style="--t:${i * 67 % 360}deg"></i>`;
+let g, drag = null, eaten = false, sel = null, hint = false, note = '', busy = 0, snd = true, ac;
+
+// —— 聲音：短促的石子碰木板 ——
+function knock(delay = 0, hi = 900, lo = 190) {
+  if (!snd) return;
+  try {
+    ac ??= new (window.AudioContext || webkitAudioContext)(); ac.resume();
+    const t = ac.currentTime + delay, o = ac.createOscillator(), v = ac.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(hi, t); o.frequency.exponentialRampToValueAtTime(lo, t + .05);
+    v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.3, t + .003); v.gain.exponentialRampToValueAtTime(.0001, t + .09);
+    o.connect(v).connect(ac.destination); o.start(t); o.stop(t + .1);
+  } catch {}
+}
+
+// —— 棋盤元件：主棋盤與練習題共用 ——
+// 點擊交給整張棋盤判斷，吸附到最近的可用格；格子小於手指也點得準。
+function draw(el, { b, W, H, wide, can = [], land = [], loot = [], sel, last }) {
+  el.style.gridTemplateColumns = `repeat(${wide ? H : W},var(--s))`;
+  const at = document.activeElement?.closest?.('.board') === el ? document.activeElement.dataset.i : null;
+  el.innerHTML = b.map((v, i) => {
+    const r = Math.floor(i / W), c = i % W, k = ['cell'];
+    if (can.includes(i)) k.push('can'); if (land.includes(i)) k.push('land'); if (sel === i) k.push('sel');
+    if (loot.includes(i)) k.push('eaten'); if (last && (last.from === i || last.to === i)) k.push('last');
+    const live = can.includes(i) || land.includes(i) || loot.includes(i) || i === (sel ?? 0);
+    return `<button type="button" class="${k.join(' ')}" data-i="${i}" ${live ? '' : 'tabindex="-1"'} style="grid-area:${wide ? c + 1 : r + 1}/${wide ? r + 1 : c + 1}" aria-label="${T.cell(r + 1, c + 1, v)}${land.includes(i) ? T.aLand : can.includes(i) ? T.aCan : ''}${sel === i ? T.aSel : ''}${loot.includes(i) ? T.aLoot : ''}">${v ? stone(v, i) : ''}</button>`;
+  }).join('');
+  if (at != null) el.querySelector(`[data-i="${at}"]`)?.focus();
+}
+function pick(el, e, live) {
+  const t = e.target.closest('.cell');
+  if (t && e.detail === 0) return +t.dataset.i; // 鍵盤
+  let best = null, D = Infinity;
+  for (const i of live) {
+    const q = el.querySelector(`[data-i="${i}"]`).getBoundingClientRect(), d = Math.hypot(e.clientX - q.x - q.width / 2, e.clientY - q.y - q.height / 2) / q.width;
+    if (d < D) { D = d; best = i; }
+  }
+  return D < .95 ? best : null;
+}
+function slide(el, m) {
+  if (still.matches) return;
+  const q = i => el.querySelector(`[data-i="${i}"]`), a = q(m.from).getBoundingClientRect(), z = q(m.to).getBoundingClientRect(), s = q(m.to).firstElementChild;
+  if (!s) return;
+  q(m.to).style.zIndex = 2;
+  const x = a.x - z.x, y = a.y - z.y, f = [];
+  for (let k = 0; k <= m.n; k++) {
+    const p = 1 - k / m.n, h = 1 - (k + .5) / m.n;
+    f.push({ transform: `translate(${x * p}px,${y * p}px)`, offset: k / m.n });
+    if (k < m.n) f.push({ transform: `translate(${x * h}px,${y * h}px) scale(1.28)`, offset: (k + .5) / m.n });
+  }
+  s.animate(f, { duration: 260 * m.n, easing: 'linear' });
+}
+
+// —— 對局 ——
+function start(o) {
+  const { W, H } = K.LEVELS[o.level];
+  g = { ...o, W, H, b: K.setup(W, H), turn: 0, me: 0, past: [], last: null, loot: [] };
+  sel = null; hint = false; note = ''; busy++; save(); render(); robot();
+}
+// loot = 跳過、還沒收進碗的石子；收完才輪到對方
+const actor = () => g.loot.length ? -g.turn : g.turn;
+const one = s => K.moves(g.b, g.W, g.H, s).filter(m => m.n === 1); // 玩家一次只跳一格
+const ms = () => g.turn && !g.loot.length ? one(g.turn) : [];
+const over = () => g.turn && !g.loot.length && !ms().length;
+const mine = () => g.mode === 'two' || (g.turn ? actor() === g.me : g.first === 'me');
+const keep = () => g.past.push({ b: g.b, turn: g.turn, me: g.me, last: g.last });
+function open(i) {
+  keep();
+  const s = g.b[i];
+  g.b = g.b.slice(); g.b[i] = 0; g.turn = s; g.me = g.first === 'me' ? s : -s;
+  g.last = { from: i, to: i }; knock(); after();
+}
+function go(m) {
+  keep(); g.b = K.apply(g.b, m); g.turn = -g.turn; g.last = m;
+  g.loot = jumped(m); after();
+  slide($('board'), m); for (let k = 1; k <= m.n; k++) knock(still.matches ? 0 : .26 * k - .03);
+}
+// 連跳：還沒開始收子前，同一顆可以往同方向再跳；投出第一顆就算收手
+const more = () => mine() && g.loot.length && g.loot.length === g.last.n ? one(actor()).filter(m => m.from === g.last.to && m.d === g.last.d) : [];
+const jumped = m => Array.from({ length: m.n }, (_, k) => m.from + m.d * (2 * k + 1));
+function again(m) {
+  g.b = K.apply(g.b, m); g.last = { from: g.last.from, to: m.to, d: m.d, n: g.last.n + m.n }; g.loot = jumped(g.last); after();
+  slide($('board'), m); for (let k = 1; k <= m.n; k++) knock(still.matches ? 0 : .26 * k - .03);
+}
+function after() { sel = null; hint = false; note = ''; busy++; save(); render(); robot(); }
+// 投進木碗：飛到收子那一方的碗裡
+let flying = 0;
+const bowl = s => $(s === g.me ? 'bot' : 'top').querySelector('.bowl');
+function ghost(v, w, i) {
+  const f = document.createElement('div'); f.className = 'fly'; f.style.cssText = `width:${w}px;height:${w}px`;
+  f.innerHTML = stone(v, i); f.firstChild.style.cssText += ';width:100%;height:100%'; document.body.append(f); return f;
+}
+function toss(i, at) {
+  const s = actor(), cell = $('board').querySelector(`[data-i="${i}"]`).getBoundingClientRect(), z = bowl(s).getBoundingClientRect();
+  g.loot = g.loot.filter(x => x !== i); busy++; save();
+  const w = cell.width * .8, x = at ? at.x : cell.x + cell.width / 2, y = at ? at.y : cell.y + cell.height / 2;
+  const X = z.x + z.width / 2, Y = z.y + z.height / 2, land = () => { knock(0, 520, 130); render(); };
+  if (still.matches) { land(); return robot(); }
+  const f = ghost(-s, w, i), q = (a, b, k) => ({ transform: `translate(${a - w / 2}px,${b - w / 2}px) scale(${k})` });
+  flying++; render();
+  f.animate([q(x, y, 1.1), q((x + X) / 2, (y + Y) / 2, 1.45), q(X, Y, Math.min(1, z.width * .23 / w))], { duration: 300, easing: 'ease-in-out' }).onfinish = () => { f.remove(); flying--; land(); };
+  robot();
+}
+function robot() {
+  if (mine() || over()) return;
+  if (g.loot.length) {
+    const id = busy, n = g.last.n;
+    setTimeout(() => id === busy && toss(g.loot[0]), g.loot.length === n ? 350 + 260 * n : 260);
+    return;
+  }
+  const id = busy, wait = 750;
+  setTimeout(() => {
+    if (id !== busy) return;
+    if (!g.turn) return open(K.centre(g.W, g.H)[Math.random() * 2 | 0]);
+    go(K.choose(g.b, g.W, g.H, g.turn, K.LEVELS[g.level]));
+  }, wait);
+}
+function undo() {
+  if (!g.past.length) return;
+  do Object.assign(g, g.past.pop(), { loot: [] }); while (g.past.length && !mine());
+  after();
+}
+function name(s, bottom) {
+  if (g.mode === 'ai') return bottom ? T.you : T.computer;
+  return s ? T.side(s) : bottom ? T.firstSide : T.secondSide;
+}
+function strip(el, s, bottom) {
+  const all = g.b.length / 2, left = g.loot.length && actor() === s ? g.loot.length : 0;
+  const took = s ? all - g.b.filter(v => v === -s).length - (g.opened() === -s ? 1 : 0) - left : 0;
+  const show = Math.max(0, took - (s && g.last && g.b[g.last.to] === s ? flying : 0)); // 還在空中的先不算
+  const pile = Array.from({ length: Math.min(show, 42) }, (_, i) => {
+    const a = i * 2.4, q = 25 * Math.sqrt((i % 14 + .4) / 14);
+    return stone(-s, i).replace('style="', `style="left:${50 + q * Math.cos(a)}%;top:${47 + q * Math.sin(a)}%;`);
+  }).join('');
+  el.className = 'who' + ((g.turn ? actor() === s : bottom === (g.first === 'me')) && !over() ? ' on' : '') + (!bottom && g.mode === 'two' ? ' flip' : '');
+  el.innerHTML = `${s ? stone(s) : ''}<b>${name(s, bottom)}</b><small>${s && hint ? T.moves(K.moves(g.b, g.W, g.H, s).length) : ''}</small><small>${show ? T.took(show) : ''}</small><span class="bowl" role="img" aria-label="${T.bowl(name(s, bottom), show)}">${pile}</span>`;
+}
+function render() {
+  // 開局被拿走的顏色 = 先手的顏色
+  g.opened = () => g.me ? (g.first === 'me' ? g.me : -g.me) : 0;
+  const me = g.me, all = ms(), end = over(), my = mine() && !end;
+  const can = !my || !hint || g.loot.length ? [] : g.turn ? [...new Set(all.map(m => m.from))] : K.centre(g.W, g.H);
+  const next = more(), land = !hint ? [] : next.length ? next.map(m => m.to) : sel == null ? [] : all.filter(m => m.from === sel).map(m => m.to);
+  const b = g.b.slice(); for (const i of g.loot) b[i] = g.turn;
+  $('app').style.setProperty('--bowl', [14, 13, 11, 10][g.level]);
+  $('board').classList.toggle('loot', !!(my && g.loot.length));
+  draw($('board'), { b, W: g.W, H: g.H, wide: g.wide, can: sel == null ? can : [], land, loot: my ? g.loot : [], sel, last: g.last });
+  if (drag?.el) $('board').querySelector(`[data-i="${drag.i}"] .stone`)?.style.setProperty('opacity', 0);
+  strip($('bot'), me, true); strip($('top'), -me, false);
+  $('undo').disabled = !g.past.some(p => g.mode === 'two' || (p.turn ? p.turn === p.me : g.first === 'me'));
+  $('hint').disabled = !my; $('hint').setAttribute('aria-pressed', hint);
+  let t;
+  if (end) {
+    const w = -g.turn;
+    t = T.end(w, g.mode, w === g.me, K.moves(g.b, g.W, g.H, w).length);
+  } else if (!g.turn) t = my ? T.openMe : T.openAi;
+  else if (g.loot.length) {
+    const k = g.loot.length;
+    t = !my ? T.aiLoot : note ? T[note](actor()) : k < g.last.n ? T.left(k) : hint ? (next.length ? T.chainYes : T.chainNo) : T.loot;
+    if (my && g.mode === 'two' && !note && !hint) t = T.side(actor()) + (lang === 'zh' ? '，' : ': ') + t;
+  } else if (!my) t = T.thinking;
+  else if (note) t = T[note](g.turn);
+  else if (sel != null) t = !hint ? T.sel : land.length ? T.selLand : T.selStuck;
+  else t = hint ? T.canMove : g.mode === 'two' ? T.turn(g.turn) : T.turnMe(g.turn);
+  $('say').textContent = t;
+}
+// —— 收子手勢：拖進碗、往碗的方向甩、或點一下 ——
+$('board').onpointerdown = e => {
+  eaten = false;
+  if (drag || !g.loot.length || !mine()) return;
+  const i = pick($('board'), { target: e.target, detail: 1, clientX: e.clientX, clientY: e.clientY }, [...g.loot, ...lane(actor())]);
+  if (!g.loot.includes(i)) return; // 點洞是連跳，交給 onclick
+  eaten = true; $('board').setPointerCapture(e.pointerId);
+  drag = { i, id: e.pointerId, x: e.clientX, y: e.clientY, tr: [[e.clientX, e.clientY, e.timeStamp]], el: null };
+};
+// 離碗心的距離，以碗的直徑為單位
+function near(x, y) { const z = bowl(actor()).getBoundingClientRect(); return Math.hypot(x - z.x - z.width / 2, y - z.y - z.height / 2) / z.width; }
+$('board').onpointermove = e => {
+  if (e.pointerId !== drag?.id) return;
+  if (!g.loot.includes(drag.i)) { drag.el?.remove(); drag = null; return; }
+  const x = e.clientX, y = e.clientY, cell = $('board').querySelector(`[data-i="${drag.i}"]`);
+  drag.tr.push([x, y, e.timeStamp]); if (drag.tr.length > 5) drag.tr.shift();
+  if (!drag.el) {
+    if (Math.hypot(x - drag.x, y - drag.y) < 8) return;
+    drag.w = cell.clientWidth * .8; drag.el = ghost(g.turn, drag.w, drag.i); cell.firstElementChild.style.opacity = 0;
+  }
+  drag.el.style.transform = `translate(${x - drag.w / 2}px,${y - drag.w / 2}px) scale(1.25)`;
+  bowl(actor()).classList.toggle('over', near(x, y) < .8);
+};
+$('board').onpointerup = $('board').onpointercancel = e => {
+  if (e.pointerId !== drag?.id) return;
+  const d = drag, x = e.clientX, y = e.clientY; drag = null; d.el?.remove();
+  if (!g.loot.includes(d.i) || e.type === 'pointercancel') return render();
+  if (!d.el) return toss(d.i);
+  const [a, b, t0] = d.tr[0], dt = Math.max(1, e.timeStamp - t0), z = bowl(actor()).getBoundingClientRect();
+  const vx = (x - a) / dt, vy = (y - b) / dt, v = Math.hypot(vx, vy), zx = z.x + z.width / 2 - x, zy = z.y + z.height / 2 - y;
+  const thrown = v > .5 && (vx * zx + vy * zy) / (v * Math.hypot(zx, zy)) > .75;
+  if (near(x, y) < .8 || thrown) toss(d.i, { x, y }); else render();
+};
+$('board').onclick = e => {
+  if (eaten) { eaten = false; return; }
+  if (!mine() || over()) return;
+  if (!g.turn) { const c = K.centre(g.W, g.H), i = pick($('board'), e, c); if (i != null) open(i); return; }
+  const s = actor(), own = lane(s), i = pick($('board'), e, [...own, ...g.loot]);
+  if (i == null) return;
+  if (g.loot.length) {
+    if (g.loot.includes(i)) { if (e.detail === 0) toss(i); return; }
+    const m = more().find(x => x.to === i);
+    if (m) return again(m);
+    if (g.loot.length === g.last.n && !g.b[i]) { note = 'badChain'; render(); }
+    return;
+  }
+  if (g.b[i]) { sel = i === sel ? null : i; note = ''; return render(); }
+  if (sel == null) return;
+  const m = ms().find(x => x.from === sel && x.to === i);
+  if (m) return go(m);
+  note = 'badJump'; render();
+};
+// 某一色專屬的格子：石子永遠留在自己顏色的格子上
+const lane = s => K.setup(g.W, g.H).flatMap((v, i) => v === s ? i : []);
+$('board').onkeydown = e => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], i = +e.target.dataset?.i;
+  if (!d || isNaN(i)) return;
+  e.preventDefault();
+  let r = Math.floor(i / g.W), c = i % g.W;
+  if (g.wide) { c += d[1]; r += d[0]; } else { c += d[0]; r += d[1]; }
+  if (r >= 0 && c >= 0 && r < g.H && c < g.W) $('board').querySelector(`[data-i="${r * g.W + c}"]`).focus();
+};
+$('undo').onclick = undo;
+$('hint').onclick = () => { hint = !hint; note = ''; render(); };
+
+// —— 尺寸：依可用空間算格子大小，橫拿時棋盤轉向 ——
+function fit() {
+  const q = $('stage'), w = q.clientWidth, h = q.clientHeight - 20, wide = w > h, C = wide ? g.H : g.W, R = wide ? g.W : g.H;
+  $('board').style.setProperty('--s', Math.max(14, Math.floor(Math.min((w - 12) / (C + .5), (h - 12) / (R + .5), 92))) + 'px');
+  if (g.wide !== wide) { g.wide = wide; render(); }
+}
+
+// —— 開新局 ——
+$('levels').innerHTML = K.LEVELS.map(({ W, H }, i) => `<label><input type="radio" name="level" value="${i}" id="lv${i}"><span id="ln${i}"></span><small>${W}×${H}<span id="lt${i}"></span></small></label>`).join('');
+const F = $('fNew').elements;
+const sync = () => $('fFirst').hidden = F.mode.value === 'two';
+$('fNew').onchange = sync;
+$('new').onclick = () => {
+  F.mode.value = g.mode; F.level.value = g.level; F.snd.value = snd ? 1 : 0;
+  F.first.value = g.first; sync(); $('dNew').showModal();
+};
+$('fNew').onsubmit = e => {
+  e.preventDefault(); snd = F.snd.value === '1'; $('dNew').close();
+  start({ mode: F.mode.value, level: +F.level.value, first: F.mode.value === 'two' ? 'me' : F.first.value }); fit();
+};
+$('learn').onclick = () => $('dLearn').showModal();
+document.querySelectorAll('[data-close]').forEach(x => x.onclick = () => x.closest('dialog').close());
+
+// —— 練習題（黑先）——
+const P = s => { const L = s.split('/'); return { W: L[0].length, H: L.length, b: [...L.join('')].map(x => x === 'B' ? 1 : x === 'W' ? -1 : 0) }; };
+const LESSONS = [
+  { ...P('...../..W../..B../.....'), ok: () => true },
+  { ...P('...../....W/BW.W./.....'), chain: true, ok: m => m.n === 2 },
+  { ...P('.W.WB/..W../..B../.....'), ok: (m, b) => !K.moves(b, 5, 4, -1).length },
+];
+$('lessons').innerHTML = LESSONS.map((l, i) => `<div class="lesson"><div class="board" id="L${i}" role="group" ></div><div><p id="Q${i}"></p><p class="r" id="R${i}" role="status"></p><button type="button" class="btn" id="A${i}" data-t="again"></button></div></div>`).join('');
+LESSONS.forEach((l, i) => {
+  const el = $('L' + i); let b, s, done, last;
+  const list = () => K.moves(b, l.W, l.H, 1).filter(m => m.n === 1).filter(m => !last || (m.from === last.to && m.d === last.d));
+  const show = () => {
+    const all = done ? [] : list();
+    draw(el, { b, W: l.W, H: l.H, last, sel: s, can: [...new Set(all.map(m => m.from))].filter(x => x !== s), land: s == null ? [] : all.filter(m => m.from === s).map(m => m.to) });
+  };
+  let res = '';
+  const tell = () => { $('R' + i).textContent = res === 'go' ? T.keepGoing : res ? T.lessons[i][res] : ''; };
+  l.show = () => { $('Q' + i).textContent = T.lessons[i].t; el.ariaLabel = T.lesson(i + 1); tell(); show(); };
+  const reset = () => { b = l.b; s = last = null; done = false; res = ''; tell(); show(); };
+  el.onclick = e => {
+    if (done) return;
+    const all = list(), land = all.filter(m => m.from === s), from = all.map(m => m.from);
+    const j = pick(el, e, [...land.map(m => m.to), ...from]), m = land.find(x => x.to === j);
+    if (!m) { if (!last) s = from.includes(j) && j !== s ? j : null; return show(); }
+    b = K.apply(b, m); last = { ...m, n: m.n + (last?.n || 0) }; done = !(l.chain && list().length); s = done ? null : m.to;
+    show(); slide(el, m); knock(still.matches ? 0 : .26 * m.n - .03);
+    res = !done ? 'go' : l.ok(last, b) ? 'y' : 'n'; tell();
+  };
+  $('A' + i).onclick = reset; reset();
+});
+
+// —— 語言：選過就記住，否則看瀏覽器語言 ——
+function speak(l) {
+  lang = KonaneLang[l] ? l : 'en'; T = KonaneLang[lang];
+  document.documentElement.lang = T.code; $('lang').value = lang; $('lang').ariaLabel = T.language; $('board').ariaLabel = T.board;
+  document.querySelectorAll('[data-t]').forEach(x => x.innerHTML = T[x.dataset.t]);
+  K.LEVELS.forEach((_, i) => { $('ln' + i).textContent = T.levels[i]; $('lt' + i).textContent = i === 3 ? T.tablet : ''; });
+  LESSONS.forEach(x => x.show()); if (g) render();
+}
+$('lang').onchange = () => { speak($('lang').value); try { localStorage.setItem(LANG, lang); } catch {} save(); };
+
+// —— 保存：關掉再開，接著下 ——
+const state = () => { const { opened, wide, ...x } = g; return { g: x, snd, lang }; };
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch {} }
+function boot(d) {
+  let l = d?.lang;
+  if (!d?.g) try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  try { l ??= localStorage.getItem(LANG); } catch {}
+  l ??= d?.g && !d.lang ? 'zh' : (navigator.language || '').toLowerCase().split('-')[0]; // 只有中文時留下的棋局，維持中文
+  speak(l);
+  if (d?.g?.b?.length) { g = d.g; g.loot ??= []; snd = d.snd; busy++; render(); robot(); }
+  else start({ mode: 'ai', level: 0, first: 'me' });
+  fit(); const sizer = new ResizeObserver(fit); sizer.observe($('stage'));
+}
+window.claude?.hot?.snapshot(state);
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
