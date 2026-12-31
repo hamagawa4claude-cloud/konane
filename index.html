@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Kōnane, Hawaiian checkers</title>
-<meta name="claude:search" content="A playable Kōnane (Hawaiian checkers) board game in Traditional Chinese, English and Hawaiian for phones and tablets. Play against the computer on four traditional board sizes from 6×7 to 14×17, or against a friend on one device. Players toss each captured pebble into their own wooden bowl. A koa-wood board with black lava and white coral pebbles on a woven mat, plus three practice puzzles and the history of the game.">
+<meta name="claude:search" content="A playable Kōnane (Hawaiian checkers) board game in Traditional Chinese, English and Hawaiian for phones and tablets. Play against the computer on four traditional board sizes from 6×7 to 14×17, or against a friend on one device. Players toss each captured pebble into their own wooden bowl. A realistic koa-wood board with irregular black lava and white coral pebbles on a woven mat, plus three practice puzzles and the history of the game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" as="image" href="img/board.webp">
+<link rel="preload" as="image" href="img/pit.webp">
+<link rel="preload" as="image" href="img/black.webp">
+<link rel="preload" as="image" href="img/white.webp">
+<link rel="preload" as="image" href="img/bowl.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <style>
 :root{--mat:#d3b170;--ink:#2a170b;--koa:#7d4021;--deep:#4a2210;--red:#b3201b;--paper:#ecd8ab}
@@ -12,13 +17,15 @@
 html,body{height:100%;margin:0}
 body{color-scheme:light;color:var(--ink);background-color:var(--mat);background-image:linear-gradient(45deg,#0000 48%,#8a62282e 48% 52%,#0000 52%),linear-gradient(-45deg,#0000 48%,#8a62282e 48% 52%,#0000 52%),repeating-linear-gradient(45deg,#fff1 0 11px,#7a501c14 11px 22px);background-size:31px 31px,31px 31px,auto;font:17px/1.6 "LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 #app{height:100%;display:grid;grid-template:"top" auto "stage" minmax(0,1fr) "bot" auto "say" auto "bar" auto/minmax(0,1fr);gap:8px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-#top{grid-area:top}#stage{grid-area:stage;display:grid;place-items:center;overflow:hidden}#bot{grid-area:bot}#say{grid-area:say}nav{grid-area:bar}
+#top{grid-area:top}#stage{grid-area:stage;display:grid;place-items:center}#bot{grid-area:bot}#say{grid-area:say}nav{grid-area:bar}
 .who{display:flex;align-items:center;gap:10px;min-height:40px;width:100%;max-width:720px;margin:auto;padding:2px 8px;border-bottom:3px solid #0000}
 .who.on{border-color:var(--red)}
 .who b{white-space:nowrap}.who small{font-size:15px;white-space:nowrap}
 .who .stone{width:24px;height:24px;flex:none}
-.who small:last-of-type{margin-left:auto}
-.bowl{--d:clamp(56px,calc(var(--bowl,14)*1vh),150px);position:relative;flex:none;width:var(--d);height:var(--d);border-radius:50%;background:radial-gradient(circle at 50% 42%,#3d1a0a 0 34%,#5e2d14 56%,#6f381a 61%,#0000 62%),radial-gradient(circle at 35% 25%,#d18a4e,#93502a 55%,#5b2b14);box-shadow:inset 0 0 0 1px #3d1a0a80,0 5px 0 -1px #4a2210,0 10px 12px #3a1c0a80}
+.info{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;line-height:1.35}.who small:last-of-type{margin-left:auto}
+.bowl{--d:clamp(56px,calc(var(--bowl,14)*1vh),150px);position:relative;flex:none;width:var(--d);height:var(--d);border-radius:50%}
+.bowl::before{content:"";position:absolute;inset:-12%;background:url(img/bowl.webp) center/100%}
+.flip .bowl,.flip>.stone{transform:rotate(180deg)}
 .bowl .stone{position:absolute;width:23%;height:23%;translate:-50% -50%}
 .bowl.over{outline:4px solid #f6cf6b}
 .fly{position:fixed;left:0;top:0;z-index:9;pointer-events:none}
@@ -36,17 +43,18 @@ nav .btn{flex:1;max-width:150px;padding-inline:6px}
 @media(max-width:430px){nav{gap:6px}nav .btn{font-size:15.5px;padding-inline:2px}}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 /* 棋盤 */
-.board{--s:40px;position:relative;display:grid;padding:calc(var(--s)*.22 + 5px);border-radius:calc(var(--s)*.3 + 4px);touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none;background-color:var(--koa);background-image:radial-gradient(130% 38% at 22% 28%,#c67b4055,#0000 70%),radial-gradient(90% 26% at 82% 74%,#c67b4048,#0000 70%),repeating-linear-gradient(94deg,#2b0f0626 0 2px,#0000 2px 9px,#d8925014 9px 12px,#0000 12px 23px);box-shadow:inset 0 2px 1px #e5a36a88,inset 0 -5px 5px #2b0f0699,0 9px 0 -2px #43200f,0 16px 20px #3a1c0a80}
+.board{--s:40px;position:relative;display:grid;padding:calc(var(--s)*.22 + 5px);border-radius:calc(var(--s)*.3 + 4px);touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none;background:var(--koa) url(img/board.webp) center/cover;box-shadow:inset 0 2px 1px #e5a36a88,inset 0 -5px 5px #2b0f0699,0 9px 0 -2px #43200f,0 16px 20px #3a1c0a80}
 .cell{width:var(--s);height:var(--s);position:relative;padding:0;border:0;background:none;display:grid;place-items:center;pointer-events:none;border-radius:50%}
-.cell::before{content:"";position:absolute;inset:23%;border-radius:50%;background:radial-gradient(circle at 50% 30%,#260f06,#5b2b14 75%);box-shadow:0 1px 0 #d48d5877}
-.stone{position:relative;display:block;width:80%;height:80%;border-radius:50% 47% 52% 48%/49% 52% 47% 51%;box-shadow:0 2px 3px #1c0a03b3}
-.stone.k{background:radial-gradient(circle at 34% 26%,#8b8984 0,#45433f 17%,#201f1e 48%,#0d0c0c)}
-.stone.w::before{content:"";position:absolute;inset:0;border-radius:50%;transform:rotate(var(--t,0deg));background:radial-gradient(circle at 62% 66%,#c9b99a 0 4%,#0000 5%),radial-gradient(circle at 40% 72%,#cdbd9e 0 3%,#0000 4%),radial-gradient(circle at 70% 38%,#cfc0a3 0 3%,#0000 4%)}
-.stone.w{background:radial-gradient(circle at 34% 26%,#fff 0,#f7efdd 42%,#d6c5a2 88%,#b49f78)}
+/* 凹槽直徑約為格子的 91%，石子 77%，四周露出洞緣 */
+.cell::before{content:"";position:absolute;inset:-13%;background:url(img/pit.webp) var(--px,0) var(--py,0)/200%}
+/* 貼圖四周留了影子的空間，所以比石子大 30% */
+.stone{position:relative;display:block;width:77%;height:77%;border-radius:50%}
+.stone::before{content:"";position:absolute;inset:-15%;background:var(--x) var(--y)/400%}
+.stone.k::before{background-image:url(img/black.webp)}.stone.w::before{background-image:url(img/white.webp)}
 .cell.can .stone::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#e9b949}
-.cell.sel .stone{box-shadow:0 0 0 3px #f6cf6b,0 5px 7px #1c0a03}
+.cell.sel .stone{transform:scale(1.14)}.cell.sel .stone::before{filter:drop-shadow(0 0 2px #ffd978) drop-shadow(0 0 3px #ffd978) drop-shadow(0 6px 5px #1c0a03)}
 .cell.land::after{content:"";position:absolute;inset:14%;border-radius:50%;border:3px solid #f6cf6b;background:#f6cf6b40}
-.cell.last::before{box-shadow:0 0 0 2px #f0c98f99}
+.cell.last:not(.land):not(:has(.stone))::after{content:"";position:absolute;inset:5%;border-radius:50%;box-shadow:0 0 0 2px #ffdca099}
 /* 紙頁 */
 dialog{width:min(680px,calc(100vw - 20px));max-height:calc(100dvh - 24px);border:0;border-radius:14px;padding:0;background:var(--paper);color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 60px #2a120699}
 dialog::backdrop{background:#2a1206a6}
@@ -69,7 +77,7 @@ dl{margin:10px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 1
 @media(max-width:480px){.lesson{grid-template-columns:minmax(0,1fr)}}
 @media(orientation:landscape) and (min-width:640px){
  #app{grid-template:"stage top" auto "stage say" 1fr "stage bot" auto "stage bar" auto/minmax(0,1fr) clamp(230px,28vw,320px);gap:12px 18px}
- #top.flip{transform:none}.bowl{--d:clamp(64px,calc(var(--bowl,14)*1.35vh),170px)}nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}nav .btn{max-width:none;grid-column:span 3}#undo,#hint{grid-column:span 4}nav .lang{grid-column:span 2}
+ #top.flip{transform:none}.flip .bowl,.flip>.stone{transform:none}.info{flex-direction:column;align-items:flex-start}.who small:last-of-type{margin:0}.bowl{--d:clamp(64px,calc(var(--bowl,14)*1.35vh),170px)}nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}nav .btn{max-width:none;grid-column:span 3}#undo,#hint{grid-column:span 4}nav .lang{grid-column:span 2}
 }
 @media(max-height:480px){#say{font-size:16px}.btn{min-height:44px}}
 </style>
@@ -118,7 +126,8 @@ dl{margin:10px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 1
 const $ = id => document.getElementById(id), K = Konane, KEY = 'konane-v1';
 const LANG = 'konane-lang'; let lang = 'zh', T = KonaneLang.zh;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const stone = (v, i = 0) => `<i class="stone ${v > 0 ? 'k' : 'w'}" style="--t:${i * 67 % 360}deg"></i>`;
+// 每顆石子有自己的編號 id（開局時的格子），編號決定外形；跳走、進碗都還是同一顆
+const stone = (v, id = 0) => { const k = (id * 7 + (id >> 3) * 5) % 16; return `<i class="stone ${v > 0 ? 'k' : 'w'}" style="--x:${k % 4 * 100 / 3}%;--y:${(k >> 2) * 100 / 3}%"></i>`; };
 let g, drag = null, eaten = false, sel = null, hint = false, note = '', busy = 0, snd = true, ac;
 
 // —— 聲音：短促的石子碰木板 ——
@@ -135,7 +144,7 @@ function knock(delay = 0, hi = 900, lo = 190) {
 
 // —— 棋盤元件：主棋盤與練習題共用 ——
 // 點擊交給整張棋盤判斷，吸附到最近的可用格；格子小於手指也點得準。
-function draw(el, { b, W, H, wide, can = [], land = [], loot = [], sel, last }) {
+function draw(el, { b, W, H, wide, can = [], land = [], loot = [], sel, last, ids }) {
   el.style.gridTemplateColumns = `repeat(${wide ? H : W},var(--s))`;
   const at = document.activeElement?.closest?.('.board') === el ? document.activeElement.dataset.i : null;
   el.innerHTML = b.map((v, i) => {
@@ -143,7 +152,7 @@ function draw(el, { b, W, H, wide, can = [], land = [], loot = [], sel, last }) 
     if (can.includes(i)) k.push('can'); if (land.includes(i)) k.push('land'); if (sel === i) k.push('sel');
     if (loot.includes(i)) k.push('eaten'); if (last && (last.from === i || last.to === i)) k.push('last');
     const live = can.includes(i) || land.includes(i) || loot.includes(i) || i === (sel ?? 0);
-    return `<button type="button" class="${k.join(' ')}" data-i="${i}" ${live ? '' : 'tabindex="-1"'} style="grid-area:${wide ? c + 1 : r + 1}/${wide ? r + 1 : c + 1}" aria-label="${T.cell(r + 1, c + 1, v)}${land.includes(i) ? T.aLand : can.includes(i) ? T.aCan : ''}${sel === i ? T.aSel : ''}${loot.includes(i) ? T.aLoot : ''}">${v ? stone(v, i) : ''}</button>`;
+    return `<button type="button" class="${k.join(' ')}" data-i="${i}" ${live ? '' : 'tabindex="-1"'} style="grid-area:${wide ? c + 1 : r + 1}/${wide ? r + 1 : c + 1};--px:${i * 3 % 2 * 100}%;--py:${(i * 5 + r) % 4 > 1 ? 100 : 0}%" aria-label="${T.cell(r + 1, c + 1, v)}${land.includes(i) ? T.aLand : can.includes(i) ? T.aCan : ''}${sel === i ? T.aSel : ''}${loot.includes(i) ? T.aLoot : ''}">${v ? stone(v, ids ? ids[i] : i) : ''}</button>`;
   }).join('');
   if (at != null) el.querySelector(`[data-i="${at}"]`)?.focus();
 }
@@ -172,9 +181,10 @@ function slide(el, m) {
 }
 
 // —— 對局 ——
+const fresh = (W, H) => ({ ids: Array.from({ length: W * H }, (_, i) => i), out: [] }); // ids：每格是哪顆石子；out：依序進碗的石子
 function start(o) {
   const { W, H } = K.LEVELS[o.level];
-  g = { ...o, W, H, b: K.setup(W, H), turn: 0, me: 0, past: [], last: null, loot: [] };
+  g = { ...o, W, H, b: K.setup(W, H), turn: 0, me: 0, past: [], last: null, loot: [], ...fresh(W, H) };
   sel = null; hint = false; note = ''; busy++; save(); render(); robot();
 }
 // loot = 跳過、還沒收進碗的石子；收完才輪到對方
@@ -183,7 +193,8 @@ const one = s => K.moves(g.b, g.W, g.H, s).filter(m => m.n === 1); // 玩家一�
 const ms = () => g.turn && !g.loot.length ? one(g.turn) : [];
 const over = () => g.turn && !g.loot.length && !ms().length;
 const mine = () => g.mode === 'two' || (g.turn ? actor() === g.me : g.first === 'me');
-const keep = () => g.past.push({ b: g.b, turn: g.turn, me: g.me, last: g.last });
+const carry = m => { g.ids = g.ids.slice(); g.ids[m.to] = g.ids[m.from]; };
+const keep = () => g.past.push({ b: g.b, turn: g.turn, me: g.me, last: g.last, ids: g.ids, out: g.out });
 function open(i) {
   keep();
   const s = g.b[i];
@@ -191,7 +202,7 @@ function open(i) {
   g.last = { from: i, to: i }; knock(); after();
 }
 function go(m) {
-  keep(); g.b = K.apply(g.b, m); g.turn = -g.turn; g.last = m;
+  keep(); carry(m); g.b = K.apply(g.b, m); g.turn = -g.turn; g.last = m;
   g.loot = jumped(m); after();
   slide($('board'), m); for (let k = 1; k <= m.n; k++) knock(still.matches ? 0 : .26 * k - .03);
 }
@@ -199,7 +210,7 @@ function go(m) {
 const more = () => mine() && g.loot.length && g.loot.length === g.last.n ? one(actor()).filter(m => m.from === g.last.to && m.d === g.last.d) : [];
 const jumped = m => Array.from({ length: m.n }, (_, k) => m.from + m.d * (2 * k + 1));
 function again(m) {
-  g.b = K.apply(g.b, m); g.last = { from: g.last.from, to: m.to, d: m.d, n: g.last.n + m.n }; g.loot = jumped(g.last); after();
+  carry(m); g.b = K.apply(g.b, m); g.last = { from: g.last.from, to: m.to, d: m.d, n: g.last.n + m.n }; g.loot = jumped(g.last); after();
   slide($('board'), m); for (let k = 1; k <= m.n; k++) knock(still.matches ? 0 : .26 * k - .03);
 }
 function after() { sel = null; hint = false; note = ''; busy++; save(); render(); robot(); }
@@ -212,11 +223,11 @@ function ghost(v, w, i) {
 }
 function toss(i, at) {
   const s = actor(), cell = $('board').querySelector(`[data-i="${i}"]`).getBoundingClientRect(), z = bowl(s).getBoundingClientRect();
-  g.loot = g.loot.filter(x => x !== i); busy++; save();
+  g.loot = g.loot.filter(x => x !== i); g.out = [...g.out, g.ids[i]]; busy++; save();
   const w = cell.width * .8, x = at ? at.x : cell.x + cell.width / 2, y = at ? at.y : cell.y + cell.height / 2;
   const X = z.x + z.width / 2, Y = z.y + z.height / 2, land = () => { knock(0, 520, 130); render(); };
   if (still.matches) { land(); return robot(); }
-  const f = ghost(-s, w, i), q = (a, b, k) => ({ transform: `translate(${a - w / 2}px,${b - w / 2}px) scale(${k})` });
+  const f = ghost(-s, w, g.ids[i]), q = (a, b, k) => ({ transform: `translate(${a - w / 2}px,${b - w / 2}px) scale(${k})` });
   flying++; render();
   f.animate([q(x, y, 1.1), q((x + X) / 2, (y + Y) / 2, 1.45), q(X, Y, Math.min(1, z.width * .23 / w))], { duration: 300, easing: 'ease-in-out' }).onfinish = () => { f.remove(); flying--; land(); };
   robot();
@@ -237,7 +248,7 @@ function robot() {
 }
 function undo() {
   if (!g.past.length) return;
-  do Object.assign(g, g.past.pop(), { loot: [] }); while (g.past.length && !mine());
+  do Object.assign(g, fresh(g.W, g.H), g.past.pop(), { loot: [] }); while (g.past.length && !mine());
   after();
 }
 function name(s, bottom) {
@@ -248,12 +259,13 @@ function strip(el, s, bottom) {
   const all = g.b.length / 2, left = g.loot.length && actor() === s ? g.loot.length : 0;
   const took = s ? all - g.b.filter(v => v === -s).length - (g.opened() === -s ? 1 : 0) - left : 0;
   const show = Math.max(0, took - (s && g.last && g.b[g.last.to] === s ? flying : 0)); // 還在空中的先不算
+  const mine = g.out.filter(i => K.setup(g.W, g.H)[i] === -s);
   const pile = Array.from({ length: Math.min(show, 42) }, (_, i) => {
     const a = i * 2.4, q = 25 * Math.sqrt((i % 14 + .4) / 14);
-    return stone(-s, i).replace('style="', `style="left:${50 + q * Math.cos(a)}%;top:${47 + q * Math.sin(a)}%;`);
+    return stone(-s, mine[i] ?? i).replace('style="', `style="left:${50 + q * Math.cos(a)}%;top:${47 + q * Math.sin(a)}%;`);
   }).join('');
   el.className = 'who' + ((g.turn ? actor() === s : bottom === (g.first === 'me')) && !over() ? ' on' : '') + (!bottom && g.mode === 'two' ? ' flip' : '');
-  el.innerHTML = `${s ? stone(s) : ''}<b>${name(s, bottom)}</b><small>${s && hint ? T.moves(K.moves(g.b, g.W, g.H, s).length) : ''}</small><small>${show ? T.took(show) : ''}</small><span class="bowl" role="img" aria-label="${T.bowl(name(s, bottom), show)}">${pile}</span>`;
+  el.innerHTML = `${s ? stone(s) : ''}<span class="info"><b>${name(s, bottom)}</b><small>${s && hint ? T.moves(K.moves(g.b, g.W, g.H, s).length) : ''}</small><small>${show ? T.took(show) : ''}</small></span><span class="bowl" role="img" aria-label="${T.bowl(name(s, bottom), show)}">${pile}</span>`;
 }
 function render() {
   // 開局被拿走的顏色 = 先手的顏色
@@ -264,7 +276,7 @@ function render() {
   const b = g.b.slice(); for (const i of g.loot) b[i] = g.turn;
   $('app').style.setProperty('--bowl', [14, 13, 11, 10][g.level]);
   $('board').classList.toggle('loot', !!(my && g.loot.length));
-  draw($('board'), { b, W: g.W, H: g.H, wide: g.wide, can: sel == null ? can : [], land, loot: my ? g.loot : [], sel, last: g.last });
+  draw($('board'), { b, ids: g.ids, W: g.W, H: g.H, wide: g.wide, can: sel == null ? can : [], land, loot: my ? g.loot : [], sel, last: g.last });
   if (drag?.el) $('board').querySelector(`[data-i="${drag.i}"] .stone`)?.style.setProperty('opacity', 0);
   strip($('bot'), me, true); strip($('top'), -me, false);
   $('undo').disabled = !g.past.some(p => g.mode === 'two' || (p.turn ? p.turn === p.me : g.first === 'me'));
@@ -302,7 +314,7 @@ $('board').onpointermove = e => {
   drag.tr.push([x, y, e.timeStamp]); if (drag.tr.length > 5) drag.tr.shift();
   if (!drag.el) {
     if (Math.hypot(x - drag.x, y - drag.y) < 8) return;
-    drag.w = cell.clientWidth * .8; drag.el = ghost(g.turn, drag.w, drag.i); cell.firstElementChild.style.opacity = 0;
+    drag.w = cell.clientWidth * .8; drag.el = ghost(g.turn, drag.w, g.ids[drag.i]); cell.firstElementChild.style.opacity = 0;
   }
   drag.el.style.transform = `translate(${x - drag.w / 2}px,${y - drag.w / 2}px) scale(1.25)`;
   bowl(actor()).classList.toggle('over', near(x, y) < .8);
@@ -421,7 +433,7 @@ function boot(d) {
   if (!d?.g) try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
   try { l ??= localStorage.getItem(LANG); } catch {}
   speak(l ?? 'en');
-  if (d?.g?.b?.length) { g = d.g; g.loot ??= []; snd = d.snd; busy++; render(); robot(); }
+  if (d?.g?.b?.length) { g = d.g; g = { ...fresh(g.W, g.H), ...g }; g.loot ??= []; snd = d.snd; busy++; render(); robot(); }
   else start({ mode: 'ai', level: 0, first: 'me' });
   fit(); const sizer = new ResizeObserver(fit); sizer.observe($('stage'));
 }
