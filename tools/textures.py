@@ -93,7 +93,25 @@ def bowl(T=640):
     sh = np.roll(blur((d < .98).astype(float), 17), (26, 14), (0, 1)) * .6
     save('bowl', *over(c, a, np.clip(sh, 0, .8)))
 
+def lehua(T=200, S=4):
+    """ʻōhiʻa lehua：一團放射狀花絲，頂端有黃色花藥；左紅、右金"""
+    from PIL import ImageDraw
+    rng = np.random.default_rng(5)  # 自己的亂數，不影響其他貼圖
+    im = Image.new('RGBA', (2 * T * S, T * S))
+    dr = ImageDraw.Draw(im)
+    for f, (lo, hi, tip) in enumerate((((122, 8, 16), (236, 52, 44), (255, 214, 96)), ((168, 96, 6), (255, 204, 60), (255, 240, 170)))):
+        cx, cy = (f + .5) * T * S, T * S / 2
+        for k in range(230):
+            far = 1 - k / 230; th = rng.uniform(0, 2 * np.pi); r = T * S * .47 * (.42 + .58 * far) * rng.uniform(.82, 1); bend = rng.uniform(-.22, .22)
+            shade = np.clip(.5 + .33 * (np.cos(th) * -.6 + np.sin(th) * -.75) + rng.uniform(-.2, .25) + .22 * (1 - far), 0, 1)
+            col = tuple(int(lo[i] + (hi[i] - lo[i]) * shade) for i in range(3)) + (255,)
+            pts = [(cx + r * u * np.cos(th + bend * u * u), cy + r * u * np.sin(th + bend * u * u)) for u in np.linspace(.04, 1, 9)]
+            dr.line(pts, fill=col, width=int(S * 1.7), joint='curve'); x, y = pts[-1]; q = S * 2.1
+            dr.ellipse((x - q, y - q, x + q, y + q), fill=tip + (255,))
+    im.resize((2 * T, T), Image.LANCZOS).save(f'{OUT}/lehua.webp', quality=86, method=6)
+
 if __name__ == '__main__':
+    lehua()
     sheet('black', lambda: pebble('k')); sheet('white', lambda: pebble('w')); sheet('pit', pit, 2); bowl()
     c, rough = wood(1300, 1300, 1.35); _, df, h = light(rough * .45)
     yy, xx = np.mgrid[0:1300, 0:1300] / 1300

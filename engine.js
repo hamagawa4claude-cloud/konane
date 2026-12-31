@@ -1,12 +1,25 @@
 // Kōnane 規則引擎：沒有畫面，瀏覽器與 Node 共用。
 // 格子 = r*W+c；0 空、1 黑、-1 白。黑白相間，所以石子永遠留在自己顏色的格子上。
 const Konane = (() => {
-  const LEVELS = [
-    { W: 6, H: 7, depth: 1, ms: 200, slip: 0.35 },
-    { W: 8, H: 11, depth: 2, ms: 300, slip: 0 },
-    { W: 12, H: 15, depth: 3, ms: 500, slip: 0 },
-    { W: 14, H: 17, depth: 30, ms: 800, slip: 0 },
+  // 棋盤與起始實力（STEPS 的索引）
+  const LEVELS = [{ W: 6, H: 7, start: 2 }, { W: 8, H: 11, start: 4 }, { W: 12, H: 15, start: 5 }, { W: 14, H: 17, start: 7 }];
+  // 電腦的實力階梯：slip＝隨便走的機率，depth＝往後想幾步，ms＝每步最多想多久
+  const STEPS = [
+    { slip: 0.85, depth: 1, ms: 200 },
+    { slip: 0.6, depth: 1, ms: 200 },
+    { slip: 0.35, depth: 1, ms: 200 },
+    { slip: 0.15, depth: 1, ms: 200 },
+    { slip: 0, depth: 2, ms: 300 },
+    { slip: 0, depth: 3, ms: 500 },
+    { slip: 0, depth: 4, ms: 600 },
+    { slip: 0, depth: 30, ms: 800 },
   ];
+  // 跟著玩家調整。r = { at: 階, run: 連勝為正、連敗為負 }；連兩局同樣結果起，每局動一階
+  function adapt(r, won) {
+    const run = won ? Math.max(r.run, 0) + 1 : Math.min(r.run, 0) - 1;
+    const at = Math.max(0, Math.min(STEPS.length - 1, r.at + (Math.abs(run) >= 2 ? Math.sign(run) : 0)));
+    return { at, run };
+  }
   const setup = (W, H) => Array.from({ length: W * H }, (_, i) => ((Math.floor(i / W) + (i % W)) % 2 ? -1 : 1));
   // 偶數行 × 奇數列：正中央恰好兩格，一黑一白
   const centre = (W, H) => { const r = (H - 1) / 2; return [r * W + W / 2 - 1, r * W + W / 2]; };
@@ -63,16 +76,18 @@ const Konane = (() => {
         let a = -Infinity;
         const next = [];
         for (const { m } of list) {
-          const v = -search(apply(b, m), W, H, -side, d - 1, -Infinity, -a, end);
+          // 視窗放寬 1 分，同分的步才會得到確切分數，而不只是上限
+          const v = -search(apply(b, m), W, H, -side, d - 1, -Infinity, 1 - a, end);
           next.push({ m, v });
           if (v > a) a = v;
         }
-        list = next.sort((p, q) => q.v - p.v); // 穩定排序：同分時先前較好的在前
+        list = next.sort((p, q) => q.v - p.v);
         if (Math.abs(list[0].v) >= 1000) break;
       }
     } catch (e) { if (e !== search) throw e; }
-    return list[0].m;
+    const best = list.filter(x => x.v === list[0].v); // 一樣好就隨機選，免得每盤都一樣
+    return best[Math.floor(rnd() * best.length)].m;
   }
-  return { LEVELS, setup, centre, moves, apply, choose };
+  return { LEVELS, STEPS, adapt, setup, centre, moves, apply, choose };
 })();
 if (typeof module !== 'undefined') module.exports = Konane;

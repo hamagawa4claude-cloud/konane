@@ -8,7 +8,7 @@ const KonaneLang = (() => {
   const zh = {
     code: 'zh-Hant', title: '夏威夷棋 Kōnane', short: '中', language: '語言',
     undo: '悔棋', hint: '提示', new: '新局', learn: '玩法', back: '返回', board: '棋盤',
-    newTitle: '開一局新棋', who: '和誰下', computer: '電腦', friend: '朋友', friendNote: '平放中間，面對面下',
+    newTitle: '開一局新棋', who: '和誰下', computer: '電腦', strength: (n, m) => `實力 ${n}/${m}`, friend: '朋友', friendNote: '平放中間，面對面下',
     level: '難度與棋盤', levels: ['一・入門', '二・熟手', '三・好手', '四・高手'], tablet: '，適合平板',
     first: '誰先拿走中央的石子', me: '我', sound: '落子聲', on: '開', off: '關', go: '擺好棋子',
     you: '你', side: c => zc(c) + '方', firstSide: '先手', secondSide: '後手',
@@ -32,6 +32,7 @@ const KonaneLang = (() => {
     rules: `<p>比的不是誰吃得多，而是<b>誰還有路走</b>。輪到你卻跳不動，你就輸了。</p>
       <p>開局時棋盤全滿。先手從正中央那一黑一白裡拿走一顆：拿黑就執黑，拿白就執白，並由這一方先跳。</p>
       <p>跳過的石子要<b>自己收</b>：拖進、甩進你的木碗，或點它一下。收完才換對方。</p>
+      <p><b>電腦會跟著你調整。</b>連贏兩局起，它就想得更遠；連輸兩局起，它就放鬆一點。四種棋盤分開記錄，只存在這台裝置。</p>
       <h2>動手練三題</h2><p>練習時會標出能走的地方，正式下棋要自己找。</p>`,
     story: `<h2>下棋時想什麼</h2>
       <p><b>先數路，再吃子。</b>好棋會讓自己能走的變多，或讓對方的變少。數不清時按「提示」，會標出能動的石子，也會顯示雙方各能走幾步。</p>
@@ -50,7 +51,7 @@ const KonaneLang = (() => {
   const en = {
     code: 'en', title: 'Kōnane, Hawaiian checkers', short: 'EN', language: 'Language',
     undo: 'Undo', hint: 'Hint', new: 'New', learn: 'Rules', back: 'Back', board: 'Board',
-    newTitle: 'New game', who: 'Play against', computer: 'Computer', friend: 'A friend', friendNote: 'Lay it flat between you',
+    newTitle: 'New game', who: 'Play against', computer: 'Computer', strength: (n, m) => `Strength ${n}/${m}`, friend: 'A friend', friendNote: 'Lay it flat between you',
     level: 'Level and board', levels: ['1 · Beginner', '2 · Practised', '3 · Skilled', '4 · Expert'], tablet: ', best on a tablet',
     first: 'Who takes the centre stone', me: 'Me', sound: 'Stone sounds', on: 'On', off: 'Off', go: 'Set the board',
     you: 'You', side: ec, firstSide: 'First', secondSide: 'Second',
@@ -74,6 +75,7 @@ const KonaneLang = (() => {
     rules: `<p>It isn’t about who captures more. It is about <b>who can still move</b>. If it’s your turn and you can’t jump, you lose.</p>
       <p>The board starts full. The first player takes one of the two centre stones, one black and one white. That colour is theirs, and that side jumps first.</p>
       <p><b>Clear your own captures.</b> Drag or flick each jumped stone into your bowl, or tap it. Then the turn passes.</p>
+      <p><b>The computer adjusts to you.</b> Win two in a row and it starts thinking further ahead; lose two in a row and it eases off. Each board keeps its own record, on this device only.</p>
       <h2>Three puzzles to try</h2><p>Puzzles show where you can move. In a real game you find it yourself.</p>`,
     story: `<h2>What to think about</h2>
       <p><b>Count moves before captures.</b> A good move gives you more to do, or your opponent less. If you lose count, Hint marks the stones that can move and shows how many moves each side has.</p>
@@ -93,7 +95,7 @@ const KonaneLang = (() => {
   const haw = {
     code: 'haw', title: 'Kōnane', short: 'ʻŌ', language: 'ʻŌlelo',
     undo: 'Hoʻihoʻi', hint: 'Kōkua', new: 'Hou', learn: 'Lula', back: 'Hoʻi', board: 'Papamū',
-    newTitle: 'Pāʻani hou', who: 'ʻO wai ka hoa pāʻani?', computer: 'Kamepiula', friend: 'Hoaaloha', friendNote: 'Waiho ma waena o ʻolua',
+    newTitle: 'Pāʻani hou', who: 'ʻO wai ka hoa pāʻani?', computer: 'Kamepiula', strength: (n, m) => `Ikaika ${n}/${m}`, friend: 'Hoaaloha', friendNote: 'Waiho ma waena o ʻolua',
     level: 'Ka pae a me ka papamū', levels: ['Pae Mua', 'Pae ʻElua', 'Pae ʻEkolu', 'Pae ʻEhā'], tablet: ', no ka mīkini nui',
     first: 'ʻO wai ka mua?', me: 'ʻO wau', sound: 'Ke kani', on: 'ʻAe', off: 'ʻAʻole', go: 'E hoʻomaka',
     you: 'ʻO ʻoe', side: c => cap(hc(c)), firstSide: 'Mua', secondSide: 'Hope',
@@ -118,6 +120,7 @@ const KonaneLang = (() => {
       <p>ʻAʻole ka ʻai nui ka mea nui. ʻO <b>ka hele i koe</b> ka mea nui. Inā ʻo kāu hele kēia a ʻaʻole hiki ke lele, ua eo ʻoe.</p>
       <p>Piha ka papamū i ka hoʻomaka ʻana. Aia ma ka piko hoʻokahi ʻiliʻili ʻeleʻele a me hoʻokahi ʻiliʻili keʻokeʻo. Lawe ka mea mua i hoʻokahi. ʻO ia kona waihoʻoluʻu, a nāna ka hele mua.</p>
       <p>Ma hope o ka lele ʻana, <b>e hoʻolei i ka ʻiliʻili i ka ʻumeke</b>. A laila, ka hele a kekahi mea pāʻani.</p>
+      <p><b>E loli ana ka ikaika o ke kamepiula.</b> Inā lanakila ʻoe i ʻelua pāʻani, e ikaika aʻe ana ia. Inā eo ʻoe i ʻelua, e emi ana kona ikaika.</p>
       <h2>E hoʻomaʻamaʻa</h2>`,
     story: `<h2>E noʻonoʻo</h2>
       <p><b>E helu mua i nā hele.</b> Maikaʻi ka hele ke nui kāu mau hele, a liʻiliʻi nā hele a kekahi. E kaomi i ke Kōkua no ka ʻike ʻana i nā hele.</p>
