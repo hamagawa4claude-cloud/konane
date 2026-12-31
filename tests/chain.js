@@ -8,11 +8,9 @@ const { chromium } = require('playwright'), A = require('node:assert');
     // 黑子在最上列最左，前方可連跳兩次；第三列另有白子可走，避免提早終局
     const b = Array(42).fill(0); b[0] = 1; b[1] = b[3] = -1; b[24] = 1; b[25] = -1; b[39] = 1;
     const url = 'file://' + require('path').resolve(__dirname, '../index.html');
-    const load = async () => {
-      await p.goto(url, { waitUntil: 'domcontentloaded' });
-      await p.evaluate(s => localStorage.setItem('konane-v1', s), JSON.stringify({ g: { mode, level: 0, first: 'me', W: 6, H: 7, b, turn: 1, me: 1, past: [], last: null }, snd: false }));
-      await p.reload({ waitUntil: 'domcontentloaded' });
-    };
+    // 在頁面程式執行前就注入棋局；先寫入再重整會有時序問題
+    await p.addInitScript(s => { localStorage.setItem('konane-lang', 'zh'); localStorage.setItem('konane-v1', s); }, JSON.stringify({ g: { mode, level: 0, first: 'me', W: 6, H: 7, b, turn: 1, me: 1, past: [], last: null }, snd: false }));
+    const load = async () => { await p.goto(url, { waitUntil: 'domcontentloaded' }); A.equal(await p.locator('#board .stone').count(), 6, '棋局有載入'); };
     const tap = i => p.tap(`#board [data-i="${i}"]`, { force: true }), at = () => p.evaluate(() => [...document.querySelectorAll('#board .cell')].filter(x => x.querySelector('.k')).map(x => +x.dataset.i));
     const say = () => p.textContent('#say'), bowl = () => p.getAttribute('#bot .bowl', 'aria-label'), wait = () => p.waitForTimeout(650);
     await load(); const base = parseInt((await bowl()).split('，')[1]);

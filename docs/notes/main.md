@@ -31,7 +31,7 @@
 - 新增測試：`node tests/chain.js`；`tests/ui.js` 可加第三參數分段跑（0-3 = 電腦6×7、雙人6×7、電腦14×17、雙人14×17）。
 
 ## 第三版：中文、英文、夏威夷語
-- 文字全在 `lang.js`；右下角按鈕切換並記住；第一次開啟依瀏覽器語言（中文→中、haw→夏威夷語、其餘→英文）。
+- 文字全在 `lang.js`；右下角按鈕切換並記住；預設一律英文，自己選過的語言才會記住。
 - 夏威夷語是草稿，**未經母語者校對**，玩法頁上有註明；故事與策略段落比中英文精簡。
 - 查到的詞：kōnane／papamū、kāu hele kēia（輪到你）、hele、ʻai（吃）、piko、ʻiliʻili、ʻeleʻele／keʻokeʻo（Wehewehe 字典、kaahelehawaii.com、konanebrothers.com 的搜尋摘要）；kamepiula（Māmaka Kaiao）；Pae Mua／Pae ʻElua（2026 比賽分級）。
 - 推定、最需要校對：hoʻihoʻi（悔棋）、kōkua（提示）、lula（玩法）、ʻumeke（碗）、kaomi（點）、pōʻai gula（金圈）、pae ʻekolu／ʻehā、no ka mīkini nui（適合平板），以及所有整句文法。

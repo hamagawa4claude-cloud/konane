@@ -6,7 +6,7 @@ const SIZES = { phone: [390, 844], small: [360, 640], phoneL: [844, 390], tablet
   const check = (n, ok, x = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', n, x); };
   for (const [size, [width, height]] of Object.entries(SIZES).filter(([k]) => !process.argv[3] || k === process.argv[3])) for (const [mode, level] of [['ai', 0], ['two', 0], ['ai', 3], ['two', 3]].filter((_, j) => !process.argv[4] || process.argv[4].includes(j))) {
     const cx = await br.newContext({ locale: 'zh-TW', viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, reducedMotion: 'reduce' });
-    const p = await cx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+    await cx.addInitScript(() => localStorage.setItem('konane-lang', 'zh')); const p = await cx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + require('path').resolve(__dirname, '../index.html'), { waitUntil: 'domcontentloaded' });
     const tag = `${size} ${mode} 難度${level + 1}`;
     await p.tap('#new'); await p.check(`#${mode === 'ai' ? 'mAi' : 'mTwo'}`, { force: true }); await p.check(`#lv${level}`, { force: true });

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>夏威夷棋 Kōnane</title>
+<title>Kōnane, Hawaiian checkers</title>
 <meta name="claude:search" content="A playable Kōnane (Hawaiian checkers) board game in Traditional Chinese, English and Hawaiian for phones and tablets. Play against the computer on four traditional board sizes from 6×7 to 14×17, or against a friend on one device. Players toss each captured pebble into their own wooden bowl. A koa-wood board with black lava and white coral pebbles on a woven mat, plus three practice puzzles and the history of the game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -403,10 +403,10 @@ LESSONS.forEach((l, i) => {
   $('A' + i).onclick = reset; reset();
 });
 
-// —— 語言：選過就記住，否則看瀏覽器語言 ——
+// —— 語言：預設英文；自己選過才記住 ——
 function speak(l) {
   lang = KonaneLang[l] ? l : 'en'; T = KonaneLang[lang];
-  document.documentElement.lang = T.code; $('lang').value = lang; $('lang').ariaLabel = T.language; $('board').ariaLabel = T.board;
+  document.documentElement.lang = T.code; document.title = T.title; $('lang').value = lang; $('lang').ariaLabel = T.language; $('board').ariaLabel = T.board;
   document.querySelectorAll('[data-t]').forEach(x => x.innerHTML = T[x.dataset.t]);
   K.LEVELS.forEach((_, i) => { $('ln' + i).textContent = T.levels[i]; $('lt' + i).textContent = i === 3 ? T.tablet : ''; });
   LESSONS.forEach(x => x.show()); if (g) render();
@@ -420,8 +420,7 @@ function boot(d) {
   let l = d?.lang;
   if (!d?.g) try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
   try { l ??= localStorage.getItem(LANG); } catch {}
-  l ??= d?.g && !d.lang ? 'zh' : (navigator.language || '').toLowerCase().split('-')[0]; // 只有中文時留下的棋局，維持中文
-  speak(l);
+  speak(l ?? 'en');
   if (d?.g?.b?.length) { g = d.g; g.loot ??= []; snd = d.snd; busy++; render(); robot(); }
   else start({ mode: 'ai', level: 0, first: 'me' });
   fit(); const sizer = new ResizeObserver(fit); sizer.observe($('stage'));

@@ -1,10 +1,11 @@
-// 三語介面：自動選語言、切換後記住、按鈕不溢出、訊息最多兩行（橫放側欄三行）。用法：node tests/lang.js <截圖資料夾>
+// 三語介面：預設英文、切換後記住、按鈕不溢出、訊息最多兩行（橫放側欄三行）。用法：node tests/lang.js <截圖資料夾>
 const { chromium } = require('playwright'), A = require('node:assert'), out = process.argv[2];
 (async () => {
   const br = await chromium.launch(), url = 'file://' + require('path').resolve(__dirname, '../index.html');
-  for (const [locale, want] of [['zh-TW', 'zh-Hant'], ['en-US', 'en'], ['haw-US', 'haw'], ['ja-JP', 'en']]) {
+  for (const [locale, old] of [['zh-TW'], ['en-US'], ['haw-US'], ['zh-TW', 'zh']]) { // 最後一項：舊版自動存下的中文不算自己選的
     const p = await (await br.newContext({ locale })).newPage(); await p.goto(url, { waitUntil: 'domcontentloaded' });
-    A.equal(await p.getAttribute('html', 'lang'), want, locale);
+    if (old) { await p.evaluate(l => { const d = JSON.parse(localStorage.getItem('konane-v1')); d.lang = l; localStorage.setItem('konane-v1', JSON.stringify(d)); }, old); await p.reload({ waitUntil: 'domcontentloaded' }); }
+    A.equal(await p.getAttribute('html', 'lang'), 'en', locale); A.match(await p.title(), /Hawaiian checkers/);
   }
   for (const [k, width, height] of [['small', 360, 640], ['phone', 390, 844], ['phoneL', 844, 390], ['tablet', 820, 1180]]) {
     const p = await (await br.newContext({ locale: 'zh-TW', viewport: { width, height }, hasTouch: true, reducedMotion: 'reduce' })).newPage(), errs = [];

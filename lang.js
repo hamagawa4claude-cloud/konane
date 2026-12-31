@@ -6,7 +6,7 @@ const KonaneLang = (() => {
   const cap = s => s[0] === 'ʻ' ? 'ʻ' + s[1].toUpperCase() + s.slice(2) : s[0].toUpperCase() + s.slice(1);
 
   const zh = {
-    code: 'zh-Hant', short: '中', language: '語言',
+    code: 'zh-Hant', title: '夏威夷棋 Kōnane', short: '中', language: '語言',
     undo: '悔棋', hint: '提示', new: '新局', learn: '玩法', back: '返回', board: '棋盤',
     newTitle: '開一局新棋', who: '和誰下', computer: '電腦', friend: '朋友', friendNote: '平放中間，面對面下',
     level: '難度與棋盤', levels: ['一・入門', '二・熟手', '三・好手', '四・高手'], tablet: '，適合平板',
@@ -48,7 +48,7 @@ const KonaneLang = (() => {
   };
 
   const en = {
-    code: 'en', short: 'EN', language: 'Language',
+    code: 'en', title: 'Kōnane, Hawaiian checkers', short: 'EN', language: 'Language',
     undo: 'Undo', hint: 'Hint', new: 'New', learn: 'Rules', back: 'Back', board: 'Board',
     newTitle: 'New game', who: 'Play against', computer: 'Computer', friend: 'A friend', friendNote: 'Lay it flat between you',
     level: 'Level and board', levels: ['1 · Beginner', '2 · Practised', '3 · Skilled', '4 · Expert'], tablet: ', best on a tablet',
@@ -91,7 +91,7 @@ const KonaneLang = (() => {
 
   // 夏威夷語：草稿，尚未經母語者校對。kāu hele、kōnane、papamū 等棋局用語取自字典與棋藝網站。
   const haw = {
-    code: 'haw', short: 'ʻŌ', language: 'ʻŌlelo',
+    code: 'haw', title: 'Kōnane', short: 'ʻŌ', language: 'ʻŌlelo',
     undo: 'Hoʻihoʻi', hint: 'Kōkua', new: 'Hou', learn: 'Lula', back: 'Hoʻi', board: 'Papamū',
     newTitle: 'Pāʻani hou', who: 'ʻO wai ka hoa pāʻani?', computer: 'Kamepiula', friend: 'Hoaaloha', friendNote: 'Waiho ma waena o ʻolua',
     level: 'Ka pae a me ka papamū', levels: ['Pae Mua', 'Pae ʻElua', 'Pae ʻEkolu', 'Pae ʻEhā'], tablet: ', no ka mīkini nui',
